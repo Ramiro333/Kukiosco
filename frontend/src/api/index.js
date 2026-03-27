@@ -72,7 +72,8 @@ export const productApi = {
   create: (data) => api.post('/products', data),
   update: (id, data) => api.put(`/products/${id}`, data),
   updateStock: (id, quantity) => api.patch(`/products/${id}/stock?quantity=${quantity}`),
-  delete: (id) => api.delete(`/products/${id}`)
+  delete: (id) => api.delete(`/products/${id}`),
+  activate: (id) => api.patch(`/products/${id}/activate`)
 }
 
 export const saleApi = {

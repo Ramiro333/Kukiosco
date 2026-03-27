@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { userApi, roleApi } from '../api'
 import { useAuth } from '../context/AuthContext'
+import toast from 'react-hot-toast'
 
 function Users() {
   const { hasPermission, isAdmin } = useAuth()
@@ -79,14 +80,16 @@ function Users() {
 
       if (editingUser) {
         await userApi.update(editingUser.id, data)
+        toast.success('Usuario actualizado correctamente')
       } else {
         await userApi.create(data)
+        toast.success('Usuario creado correctamente')
       }
       setShowModal(false)
       loadData()
     } catch (error) {
       console.error('Error saving user:', error)
-      alert(error.userMessage || 'Error al guardar el usuario')
+      toast.error(error.userMessage || 'Error al guardar el usuario')
     }
   }
 
@@ -94,10 +97,11 @@ function Users() {
     if (confirm('¿Estás seguro de desactivar este usuario?')) {
       try {
         await userApi.delete(id)
+        toast.success('Usuario desactivado correctamente')
         loadData()
       } catch (error) {
         console.error('Error deleting user:', error)
-        alert(error.userMessage || 'Error al eliminar el usuario')
+        toast.error(error.userMessage || 'Error al eliminar el usuario')
       }
     }
   }

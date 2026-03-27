@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { providerApi } from '../api'
+import toast from 'react-hot-toast'
 
 function Providers() {
   const [providers, setProviders] = useState([])
@@ -60,14 +61,16 @@ function Providers() {
     try {
       if (editingProvider) {
         await providerApi.update(editingProvider.id, formData)
+        toast.success('Proveedor actualizado correctamente')
       } else {
         await providerApi.create(formData)
+        toast.success('Proveedor creado correctamente')
       }
       setShowModal(false)
       loadProviders()
     } catch (error) {
       console.error('Error saving provider:', error)
-      alert(error.userMessage || 'Error al guardar el proveedor')
+      toast.error(error.userMessage || 'Error al guardar el proveedor')
     }
   }
 
@@ -75,10 +78,11 @@ function Providers() {
     if (confirm('¿Estás seguro de eliminar este proveedor?')) {
       try {
         await providerApi.delete(id)
+        toast.success('Proveedor eliminado correctamente')
         loadProviders()
       } catch (error) {
         console.error('Error deleting provider:', error)
-        alert(error.userMessage || 'Error al eliminar el proveedor')
+        toast.error(error.userMessage || 'Error al eliminar el proveedor')
       }
     }
   }

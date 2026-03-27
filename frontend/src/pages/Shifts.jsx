@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { shiftApi } from '../api'
 import { useAuth } from '../context/AuthContext'
+import toast from 'react-hot-toast'
 
 function Shifts() {
   const { user } = useAuth()
@@ -40,9 +41,10 @@ function Shifts() {
       const response = await shiftApi.open(user.id, parseFloat(initialCash))
       setCurrentShift(response.data)
       setShowOpenModal(false)
+      toast.success('Turno abierto correctamente')
       loadData()
     } catch (error) {
-      alert(error.userMessage || 'Error al abrir turno')
+      toast.error(error.userMessage || 'Error al abrir turno')
     }
   }
 
@@ -55,9 +57,10 @@ function Shifts() {
       setCurrentShift(null)
       setShowCloseModal(false)
       setNotes('')
+      toast.success('Turno cerrado correctamente')
       loadData()
     } catch (error) {
-      alert(error.userMessage || 'Error al cerrar turno')
+      toast.error(error.userMessage || 'Error al cerrar turno')
     }
   }
 

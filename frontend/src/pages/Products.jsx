@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { productApi, providerApi, categoryApi } from '../api'
 import SearchBar from '../components/SearchBar'
+import toast from 'react-hot-toast'
 
 function Products() {
   const [products, setProducts] = useState([])
@@ -94,26 +95,43 @@ function Products() {
 
       if (editingProduct) {
         await productApi.update(editingProduct.id, data)
+        toast.success('Producto actualizado correctamente')
       } else {
         await productApi.create(data)
+        toast.success('Producto creado correctamente')
       }
       setShowModal(false)
       loadData()
     } catch (error) {
       console.error('Error saving product:', error)
-      alert(error.userMessage || 'Error al guardar el producto')
+      toast.error(error.userMessage || 'Error al guardar el producto')
+    }
+  }
+
+  const handleToggleActive = async (id, currentActive) => {
+    try {
+      if (currentActive) {
+        await productApi.delete(id)
+        toast.success('Producto desactivado')
+      } else {
+        await productApi.activate(id)
+        toast.success('Producto activado')
+      }
+      loadData()
+    } catch (error) {
+      console.error('Error toggling product:', error)
+      toast.error(error.userMessage || 'Error al cambiar estado del producto')
     }
   }
 
   const handleDelete = async (id) => {
-    if (confirm('¿Estás seguro de eliminar este producto?')) {
-      try {
-        await productApi.delete(id)
-        loadData()
-      } catch (error) {
-        console.error('Error deleting product:', error)
-        alert(error.userMessage || 'Error al eliminar el producto')
-      }
+    try {
+      await productApi.delete(id)
+      toast.success('Producto eliminado correctamente')
+      loadData()
+    } catch (error) {
+      console.error('Error deleting product:', error)
+      toast.error(error.userMessage || 'Error al eliminar el producto')
     }
   }
 
@@ -168,16 +186,20 @@ function Products() {
                       {product.stockQuantity} uds
                     </span>
                   </td>
-                  <td>{product.categoryName || '-'}</td>
-                  <td>{product.providerName || '-'}</td>
-                  <td>
-                    <button className="btn btn-secondary" onClick={() => openModal(product)}>
-                      Editar
-                    </button>
-                    <button className="btn btn-danger" onClick={() => handleDelete(product.id)}>
-                      Eliminar
-                    </button>
-                  </td>
+                    <td>{product.categoryName || '-'}</td>
+                    <td>{product.providerName || '-'}</td>
+                    <td>
+                      <button className="btn btn-secondary" onClick={() => openModal(product)}>
+                        Editar
+                      </button>
+                      <button 
+                        className={`btn ${product.active ? 'btn-danger' : 'btn-success'}`} 
+                        onClick={() => handleToggleActive(product.id, product.active)}
+                        style={{ marginLeft: '5px' }}
+                      >
+                        {product.active ? 'Desactivar' : 'Activar'}
+                      </button>
+                    </td>
                 </tr>
               ))}
             </tbody>

@@ -112,6 +112,14 @@ public class ProductService {
         productRepository.save(product);
     }
 
+    public Product activate(Long id) {
+        Product product = productRepository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Product not found with id: " + id));
+        
+        product.setActive(true);
+        return productRepository.save(product);
+    }
+
     public List<Product> findActiveProducts() {
         return productRepository.findByActiveTrue();
     }

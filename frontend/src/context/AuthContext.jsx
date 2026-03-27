@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react'
 import { userApi } from '../api'
+import toast from 'react-hot-toast'
 
 const AuthContext = createContext(null)
 
@@ -25,11 +26,13 @@ export function AuthProvider({ children }) {
       if (response.data.id) {
         setUser(response.data)
         localStorage.setItem('kukiosco_user', JSON.stringify(response.data))
+        toast.success('¡Bienvenido!')
         return { success: true }
       }
       return { success: false, error: response.data.error || 'Login failed' }
     } catch (error) {
       const message = error.userMessage || error.response?.data?.error || 'Error al iniciar sesión'
+      toast.error(message)
       return { success: false, error: message }
     }
   }

@@ -96,4 +96,14 @@ public class ProductController {
             return ResponseEntity.notFound().build();
         }
     }
+
+    @PatchMapping("/{id}/activate")
+    public ResponseEntity<ProductResponse> activateProduct(@PathVariable Long id) {
+        try {
+            Product activated = productService.activate(id);
+            return ResponseEntity.ok(ProductResponse.fromEntity(activated));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
 }

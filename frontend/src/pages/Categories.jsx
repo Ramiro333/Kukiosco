@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { categoryApi } from '../api'
+import toast from 'react-hot-toast'
 
 function Categories() {
   const [categories, setCategories] = useState([])
@@ -48,14 +49,16 @@ function Categories() {
     try {
       if (editingCategory) {
         await categoryApi.update(editingCategory.id, formData)
+        toast.success('Categoría actualizada correctamente')
       } else {
         await categoryApi.create(formData)
+        toast.success('Categoría creada correctamente')
       }
       setShowModal(false)
       loadCategories()
     } catch (error) {
       console.error('Error saving category:', error)
-      alert(error.userMessage || 'Error al guardar la categoría')
+      toast.error(error.userMessage || 'Error al guardar la categoría')
     }
   }
 
@@ -63,10 +66,11 @@ function Categories() {
     if (confirm('¿Estás seguro de eliminar esta categoría?')) {
       try {
         await categoryApi.delete(id)
+        toast.success('Categoría eliminada correctamente')
         loadCategories()
       } catch (error) {
         console.error('Error deleting category:', error)
-        alert(error.userMessage || 'Error al eliminar la categoría')
+        toast.error(error.userMessage || 'Error al eliminar la categoría')
       }
     }
   }
